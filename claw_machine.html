@@ -56,13 +56,13 @@
       max-height: 820px;
       display: flex;
       flex-direction: column;
-      background: linear-gradient(160deg, var(--cabinet-red) 0%, var(--cabinet-red-dark) 48%, var(--cabinet-green-dark) 100%);
+      background: linear-gradient(160deg, #141418 0%, #09090c 52%, #000000 100%);
       border: 3px solid var(--gold-mid);
       border-radius: 24px;
       box-shadow:
         0 24px 60px rgba(0, 0, 0, 0.8),
         0 0 36px rgba(230, 184, 76, 0.2),
-        inset 0 2px 6px rgba(255, 240, 184, 0.4);
+        inset 0 2px 6px rgba(255, 240, 184, 0.35);
       overflow: hidden;
       position: relative;
     }
@@ -83,123 +83,15 @@
     .screw.bl { bottom: 8px; left: 8px; }
     .screw.br { bottom: 8px; right: 8px; }
 
-    /* Верхняя панель автомата */
-    .top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 18px;
-      background: linear-gradient(180deg, rgba(84, 15, 32, 0.96) 0%, rgba(44, 6, 16, 0.98) 100%);
-      border-bottom: 2px solid rgba(230, 184, 76, 0.55);
-      flex: 0 0 auto;
-      z-index: 10;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .brand-badge {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #ffe799, #d49622);
-      color: #3a0b16;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.15rem;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45), inset 0 1px 2px #fff;
-      flex: 0 0 auto;
-    }
-
-    .brand-title {
-      font-weight: 900;
-      font-size: clamp(0.85rem, 1.8vw, 1.15rem);
-      letter-spacing: 0.5px;
-      background: linear-gradient(180deg, #fff8d6 0%, #f0c050 60%, #c98d22 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .hud-group {
+    /* Компактные плавающие кнопки в правом верхнем углу витрины */
+    .floating-tools {
+      position: absolute;
+      top: 12px;
+      right: 12px;
       display: flex;
       align-items: center;
       gap: 8px;
-      flex-wrap: nowrap;
-    }
-
-    .score-pill {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(12, 12, 15, 0.9);
-      border: 1.5px solid rgba(230, 184, 76, 0.55);
-      border-radius: 12px;
-      padding: 5px 12px;
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.75);
-    }
-
-    .score-label {
-      font-size: 0.66rem;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: #d7c39c;
-      font-weight: 700;
-    }
-
-    .score-val {
-      font-size: 1rem;
-      font-weight: 900;
-      color: var(--gold-light);
-      min-width: 34px;
-      text-align: right;
-    }
-
-    .shelf-strip {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      background: rgba(12, 12, 15, 0.9);
-      border: 1.5px solid rgba(230, 184, 76, 0.45);
-      border-radius: 12px;
-      padding: 5px 10px;
-      cursor: pointer;
-      transition: border-color 0.2s ease, transform 0.15s ease;
-    }
-    .shelf-strip:hover {
-      border-color: var(--gold-light);
-      transform: translateY(-1px);
-    }
-
-    .shelf-label {
-      font-size: 0.68rem;
-      font-weight: 800;
-      color: var(--gold-light);
-      white-space: nowrap;
-    }
-
-    .shelf-items {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      max-width: 150px;
-      overflow: hidden;
-    }
-
-    .mini-bauble {
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      flex: 0 0 auto;
-      box-shadow: inset -2px -2px 3px rgba(0, 0, 0, 0.5), inset 2px 2px 3px rgba(255, 255, 255, 0.75);
+      z-index: 20;
     }
 
     .icon-btn {
@@ -207,7 +99,8 @@
       height: 34px;
       border-radius: 10px;
       border: 1.5px solid rgba(230, 184, 76, 0.45);
-      background: rgba(14, 14, 18, 0.92);
+      background: rgba(12, 12, 16, 0.78);
+      backdrop-filter: blur(6px);
       color: var(--gold-light);
       font-size: 0.95rem;
       cursor: pointer;
@@ -224,21 +117,6 @@
     .icon-btn:active {
       transform: scale(0.94);
     }
-    .icon-btn .conn-dot {
-      position: absolute;
-      top: -3px;
-      right: -3px;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: #34d399;
-      border: 2px solid #0a0a0c;
-      box-shadow: 0 0 8px rgba(52, 211, 153, 0.9);
-      display: none;
-    }
-    .icon-btn.connected .conn-dot {
-      display: block;
-    }
 
     .qr-pill-btn {
       display: flex;
@@ -247,8 +125,9 @@
       height: 34px;
       padding: 0 11px;
       border-radius: 10px;
-      border: 1.5px solid rgba(230, 184, 76, 0.7);
-      background: linear-gradient(180deg, rgba(64, 14, 28, 0.95), rgba(24, 6, 12, 0.95));
+      border: 1.5px solid rgba(230, 184, 76, 0.65);
+      background: rgba(12, 12, 16, 0.82);
+      backdrop-filter: blur(6px);
       color: var(--gold-light);
       font-family: 'Montserrat', sans-serif;
       font-size: 0.72rem;
@@ -286,7 +165,7 @@
       position: relative;
       flex: 1 1 auto;
       min-height: 0;
-      margin: 8px 12px 6px;
+      margin: 12px 12px 6px;
       border-radius: 16px;
       border: 2px solid rgba(230, 184, 76, 0.55);
       overflow: hidden;
@@ -300,29 +179,29 @@
       height: 100%;
     }
 
-    /* Всплывающее уведомление о выигрыше с новогодним пожеланием */
+    /* Всплывающее уведомление о выигрыше с новогодним пожеланием по центру экрана */
     .win-banner {
       position: absolute;
-      top: 14px;
+      top: 50%;
       left: 50%;
-      transform: translateX(-50%) translateY(-190px) scale(0.92);
-      background: linear-gradient(145deg, rgba(58, 12, 24, 0.97), rgba(14, 14, 18, 0.98));
+      transform: translate(-50%, -50%) scale(0.86);
+      background: linear-gradient(145deg, rgba(24, 18, 22, 0.97), rgba(8, 8, 12, 0.98));
       border: 2px solid var(--gold-mid);
-      border-radius: 18px;
-      padding: 12px 16px;
+      border-radius: 20px;
+      padding: 18px 20px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.82), 0 0 28px rgba(230, 184, 76, 0.35);
+      gap: 12px;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.92), 0 0 36px rgba(230, 184, 76, 0.35);
       opacity: 0;
       pointer-events: none;
-      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
       z-index: 25;
-      width: min(440px, 92%);
+      width: min(460px, 90%);
     }
 
     .win-banner.show {
-      transform: translateX(-50%) translateY(0) scale(1);
+      transform: translate(-50%, -50%) scale(1);
       opacity: 1;
       pointer-events: auto;
     }
@@ -382,26 +261,26 @@
     .fortune-slip {
       background: linear-gradient(180deg, #fffaf0 0%, #f7ebd2 100%);
       color: #3a1a12;
-      border-radius: 10px;
-      padding: 9px 13px;
+      border-radius: 12px;
+      padding: 13px 16px;
       border: 1.5px dashed #c99630;
       box-shadow: inset 0 1px 4px rgba(158, 111, 24, 0.25);
       text-align: center;
     }
 
     .fortune-tag {
-      font-size: 0.64rem;
+      font-size: 0.68rem;
       font-weight: 800;
       letter-spacing: 1px;
       text-transform: uppercase;
       color: #9e6f18;
-      margin-bottom: 3px;
+      margin-bottom: 5px;
     }
 
     .fortune-text {
-      font-size: 0.86rem;
+      font-size: 0.96rem;
       font-weight: 700;
-      line-height: 1.35;
+      line-height: 1.4;
       color: #2c1016;
     }
 
@@ -426,10 +305,10 @@
     .control-deck {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 14px;
+      justify-content: center;
+      gap: clamp(18px, 6vw, 72px);
       padding: 10px 22px 14px;
-      background: linear-gradient(180deg, rgba(20, 20, 24, 0.98) 0%, rgba(5, 5, 7, 1) 100%);
+      background: linear-gradient(180deg, rgba(16, 16, 20, 0.98) 0%, rgba(4, 4, 6, 1) 100%);
       border-top: 2px solid rgba(230, 184, 76, 0.5);
       flex: 0 0 auto;
     }
@@ -502,52 +381,6 @@
       transform: translateX(-50%);
     }
 
-    /* Индикатор нагрузки мотора клешни */
-    .grip-meter {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      background: rgba(8, 8, 10, 0.9);
-      border: 1.5px solid rgba(230, 184, 76, 0.35);
-      border-radius: 14px;
-      padding: 8px 14px;
-    }
-
-    .grip-label {
-      font-size: 0.62rem;
-      font-weight: 800;
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-      color: #c9b892;
-    }
-
-    .grip-leds {
-      display: flex;
-      gap: 5px;
-    }
-
-    .grip-led {
-      width: 11px;
-      height: 16px;
-      border-radius: 3px;
-      background: #1b1b22;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      transition: background 0.1s ease, box-shadow 0.1s ease;
-    }
-    .grip-led.on-green {
-      background: #34d399;
-      box-shadow: 0 0 8px rgba(52, 211, 153, 0.8);
-    }
-    .grip-led.on-amber {
-      background: #fbbf24;
-      box-shadow: 0 0 8px rgba(251, 191, 36, 0.85);
-    }
-    .grip-led.on-red {
-      background: #f87171;
-      box-shadow: 0 0 10px rgba(248, 113, 113, 0.9);
-    }
-
     /* Главная кнопка действия */
     .grab-btn {
       min-width: 175px;
@@ -598,7 +431,7 @@
         inset 0 4px 8px rgba(255, 255, 255, 0.45);
     }
 
-    /* Модальное окно коллекции и пожеланий */
+    /* Модальное окно QR-пульта */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -651,123 +484,6 @@
       cursor: pointer;
     }
 
-    .modal-tabs {
-      display: flex;
-      gap: 8px;
-    }
-
-    .modal-tab {
-      flex: 1;
-      padding: 8px 12px;
-      border-radius: 10px;
-      border: 1.5px solid rgba(230, 184, 76, 0.4);
-      background: rgba(14, 14, 18, 0.75);
-      color: #d6c5a3;
-      font-family: 'Montserrat', sans-serif;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-
-    .modal-tab.active {
-      background: rgba(58, 12, 24, 0.9);
-      border-color: var(--gold-light);
-      color: var(--gold-light);
-    }
-
-    .collection-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
-      gap: 10px;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
-
-    .bauble-card {
-      background: rgba(14, 14, 18, 0.85);
-      border: 1.5px solid rgba(230, 184, 76, 0.25);
-      border-radius: 14px;
-      padding: 10px 8px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 6px;
-      opacity: 0.55;
-    }
-    .bauble-card.owned {
-      opacity: 1;
-      border-color: rgba(230, 184, 76, 0.7);
-      background: rgba(28, 22, 26, 0.92);
-    }
-    .bauble-card.rare {
-      border-color: #ffe382;
-      box-shadow: 0 0 14px rgba(255, 215, 80, 0.25);
-    }
-
-    .card-orb {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      box-shadow: inset -4px -4px 7px rgba(0, 0, 0, 0.45), inset 4px 4px 7px rgba(255, 255, 255, 0.75);
-    }
-
-    .card-name {
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: var(--text-main);
-      line-height: 1.25;
-    }
-
-    .card-count {
-      font-size: 0.66rem;
-      font-weight: 800;
-      color: var(--gold-light);
-    }
-
-    .wishes-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
-
-    .wish-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: rgba(255, 248, 232, 0.94);
-      color: #2c1016;
-      border: 1.5px dashed #c99630;
-      border-radius: 12px;
-      padding: 9px 12px;
-    }
-
-    .wish-row-orb {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      flex: 0 0 auto;
-      box-shadow: inset -3px -3px 5px rgba(0, 0, 0, 0.45), inset 3px 3px 5px rgba(255, 255, 255, 0.7);
-    }
-
-    .wish-row-title {
-      font-size: 0.68rem;
-      font-weight: 800;
-      color: #9e6f18;
-      text-transform: uppercase;
-    }
-
-    .wish-row-text {
-      font-size: 0.82rem;
-      font-weight: 700;
-      line-height: 1.3;
-      margin-top: 2px;
-    }
-
-    /* Модальное окно QR-пульта */
     .qr-body {
       display: flex;
       flex-direction: column;
@@ -844,6 +560,29 @@
     }
     .copy-btn:active {
       transform: scale(0.96);
+    }
+
+    .start-play-btn {
+      width: 100%;
+      height: 50px;
+      margin-top: 4px;
+      border-radius: 14px;
+      border: 2px solid var(--gold-light);
+      background: linear-gradient(180deg, #f0c050 0%, #c98d22 100%);
+      color: #160c04;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(230, 184, 76, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.65);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+    .start-play-btn:hover {
+      filter: brightness(1.06);
+    }
+    .start-play-btn:active {
+      transform: scale(0.98);
     }
 
     /* Полноэкранный режим пульта-джойстика на телефоне */
@@ -985,19 +724,9 @@
     }
 
     @media (max-width: 720px) {
-      .top-bar {
-        padding: 8px 10px;
-        gap: 6px;
-      }
-      .shelf-items {
-        display: none;
-      }
-      .grip-meter {
-        display: none;
-      }
       .control-deck {
         padding: 8px 12px 10px;
-        gap: 8px;
+        gap: 14px;
       }
       .grab-btn {
         min-width: 132px;
@@ -1019,24 +748,12 @@
       <div class="screw bl"></div>
       <div class="screw br"></div>
 
-      <!-- Верхняя панель -->
-      <header class="top-bar">
-        <div class="brand">
-          <div class="brand-badge">🎄</div>
-          <div class="brand-title">НОВОГОДНИЙ ХВАТАЙКА</div>
-        </div>
+      <!-- Стеклянная витрина -->
+      <main class="showcase" id="showcase">
+        <canvas id="gameCanvas"></canvas>
 
-        <div class="hud-group">
-          <div class="score-pill">
-            <span class="score-label">Очки</span>
-            <span class="score-val" id="scoreVal">0</span>
-          </div>
-
-          <button class="shelf-strip" id="shelfStrip" title="Открыть коллекцию и пожелания">
-            <span class="shelf-label">🎁 Полка</span>
-            <div class="shelf-items" id="shelfItems"></div>
-          </button>
-
+        <!-- Компактные кнопки управления в углу витрины -->
+        <div class="floating-tools">
           <button class="qr-pill-btn" id="qrBtn" title="Подключить телефон как джойстик (QR-код)">
             <span>📱</span><span class="qr-pill-label">QR-Пульт</span><span class="conn-dot"></span>
           </button>
@@ -1044,18 +761,13 @@
           <button class="icon-btn" id="soundBtn" title="Включить / выключить звук">🔊</button>
           <button class="icon-btn" id="fullscreenBtn" title="Полный экран">⛶</button>
         </div>
-      </header>
-
-      <!-- Стеклянная витрина -->
-      <main class="showcase" id="showcase">
-        <canvas id="gameCanvas"></canvas>
 
         <div class="win-banner" id="winBanner">
           <div class="win-header-row">
             <div class="win-bauble-icon" id="winBaubleIcon"></div>
             <div>
               <div class="win-title" id="winTitle">Рубиновый шар</div>
-              <div class="win-sub" id="winSub">+150 очков • Добавлен на полку</div>
+              <div class="win-sub" id="winSub">Новогодний приз</div>
             </div>
             <button class="win-close-btn" id="winCloseBtn" title="Закрыть">✕</button>
           </div>
@@ -1080,58 +792,29 @@
           <button class="arrow-btn" id="rightBtn" aria-label="Вправо">▶</button>
         </div>
 
-        <div class="grip-meter">
-          <span class="grip-label">Нагрузка клешни</span>
-          <div class="grip-leds" id="gripLeds">
-            <div class="grip-led"></div>
-            <div class="grip-led"></div>
-            <div class="grip-led"></div>
-            <div class="grip-led"></div>
-            <div class="grip-led"></div>
-            <div class="grip-led"></div>
-            <div class="grip-led"></div>
-          </div>
-        </div>
-
         <button class="grab-btn" id="grabBtn">СПУСК</button>
       </footer>
     </div>
   </div>
 
-  <!-- Модальное окно коллекции и пожеланий -->
-  <div class="modal-overlay" id="collectionModal">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div class="modal-title">✨ Новогодняя коллекция</div>
-        <button class="close-btn" id="closeModalBtn">✕</button>
-      </div>
-      <div class="modal-tabs">
-        <button class="modal-tab active" id="tabBaubles">🎄 Шары</button>
-        <button class="modal-tab" id="tabWishes">📜 Пожелания</button>
-      </div>
-      <div class="collection-grid" id="collectionGrid"></div>
-      <div class="wishes-list" id="wishesList" style="display: none;"></div>
-    </div>
-  </div>
-
-  <!-- Модальное окно подключения телефона по QR-коду -->
+  <!-- Стартовый экран с QR-кодом для подключения телефона -->
   <div class="modal-overlay" id="qrModal">
     <div class="modal-card" style="max-width: 460px;">
       <div class="modal-header">
-        <div class="modal-title">📱 Телефон как джойстик</div>
+        <div class="modal-title">📱 Подключите телефон как джойстик</div>
         <button class="close-btn" id="closeQrBtn">✕</button>
       </div>
       <div class="qr-body">
         <div class="qr-status" id="qrStatus">🟡 Подготовка комнаты...</div>
         <div class="qr-box" id="qrCodeBox"></div>
         <p class="qr-hint" id="qrHint">
-          Отсканируйте QR-код камерой телефона, чтобы управлять клешнёй.
-          Если игра запущена через <b>localhost</b>, замените его ниже на локальный IP вашего ПК (например, <b>192.168.1.10</b>), чтобы телефон в той же Wi-Fi сети смог открыть пульт.
+          Отсканируйте QR-код камерой телефона перед началом игры или играйте прямо с клавиатуры и мыши.
         </p>
         <div class="ip-row">
           <input class="ip-input" id="qrHostInput" type="text" placeholder="http://192.168.1.10:8000/claw_machine.html" />
           <button class="copy-btn" id="copyQrUrlBtn">Копировать</button>
         </div>
+        <button class="start-play-btn" id="startGameBtn">▶ НАЧАТЬ ИГРУ</button>
       </div>
     </div>
   </div>
@@ -1450,9 +1133,6 @@
       swingVel: 0
     };
 
-    const scoreVal = document.getElementById('scoreVal');
-    const shelfItems = document.getElementById('shelfItems');
-    const shelfStrip = document.getElementById('shelfStrip');
     const grabBtn = document.getElementById('grabBtn');
     const refreshBtn = document.getElementById('refreshBtn');
     const soundBtn = document.getElementById('soundBtn');
@@ -1461,22 +1141,16 @@
     const rightBtn = document.getElementById('rightBtn');
     const joystickBase = document.getElementById('joystickBase');
     const joystickShaft = document.getElementById('joystickShaft');
-    const gripLeds = Array.from(document.querySelectorAll('#gripLeds .grip-led'));
     const winBanner = document.getElementById('winBanner');
     const winBaubleIcon = document.getElementById('winBaubleIcon');
     const winTitle = document.getElementById('winTitle');
     const winSub = document.getElementById('winSub');
     const winWishText = document.getElementById('winWishText');
     const winCloseBtn = document.getElementById('winCloseBtn');
-    const collectionModal = document.getElementById('collectionModal');
-    const collectionGrid = document.getElementById('collectionGrid');
-    const wishesList = document.getElementById('wishesList');
-    const tabBaubles = document.getElementById('tabBaubles');
-    const tabWishes = document.getElementById('tabWishes');
-    const closeModalBtn = document.getElementById('closeModalBtn');
     const qrBtn = document.getElementById('qrBtn');
     const qrModal = document.getElementById('qrModal');
     const closeQrBtn = document.getElementById('closeQrBtn');
+    const startGameBtn = document.getElementById('startGameBtn');
     const qrStatus = document.getElementById('qrStatus');
     const qrCodeBox = document.getElementById('qrCodeBox');
     const qrHostInput = document.getElementById('qrHostInput');
@@ -1717,7 +1391,6 @@
     }
 
     function updateHUD() {
-      scoreVal.textContent = score;
       grabBtn.classList.remove('stop-mode', 'release-mode');
 
       if (claw.state === 'IDLE') {
@@ -1740,24 +1413,6 @@
       } else {
         grabBtn.disabled = true;
         grabBtn.textContent = 'ЗАХВАТ...';
-      }
-
-      shelfItems.innerHTML = '';
-      const recent = shelfHistory.slice(-10);
-      if (recent.length === 0) {
-        const empty = document.createElement('span');
-        empty.style.cssText = 'font-size:0.7rem;color:#8e7a5c;font-weight:600;';
-        empty.textContent = 'Пока пусто';
-        shelfItems.appendChild(empty);
-      } else {
-        recent.forEach(entry => {
-          const design = entry.design;
-          const orb = document.createElement('div');
-          orb.className = 'mini-bauble';
-          orb.style.background = `radial-gradient(circle at 35% 30%, ${design.light}, ${design.base} 60%, ${design.dark})`;
-          orb.title = `${design.name}: «${entry.wish}»`;
-          shelfItems.appendChild(orb);
-        });
       }
 
       broadcastStateToPhone();
@@ -1795,63 +1450,14 @@
       }
     }
 
-    /**
-     * Обновление LED-индикатора нагрузки мотора клешни
-     */
-    function updateGripMeter(load) {
-      const litCount = Math.round(Math.max(0, Math.min(1, load)) * gripLeds.length);
-      gripLeds.forEach((led, idx) => {
-        led.classList.remove('on-green', 'on-amber', 'on-red');
-        if (idx < litCount) {
-          if (idx < 3) led.classList.add('on-green');
-          else if (idx < 5) led.classList.add('on-amber');
-          else led.classList.add('on-red');
-        }
-      });
-    }
-
     function showWinBanner(design, wish) {
       winBaubleIcon.style.background = `radial-gradient(circle at 35% 30%, ${design.light}, ${design.base} 60%, ${design.dark})`;
       winTitle.textContent = design.name;
-      winSub.textContent = `+${design.points} очков • На полке: ${collection[design.id]}`;
+      winSub.textContent = design.rare ? '✨ Редкий новогодний шар ✨' : '🎄 Шар доставлен в лоток';
       winWishText.textContent = `«${wish}»`;
       winBanner.classList.add('show');
       if (bannerTimer) clearTimeout(bannerTimer);
       bannerTimer = setTimeout(() => winBanner.classList.remove('show'), 7500);
-    }
-
-    function renderCollectionModal() {
-      collectionGrid.innerHTML = '';
-      BAUBLE_DESIGNS.forEach(d => {
-        const count = collection[d.id] || 0;
-        const card = document.createElement('div');
-        card.className = `bauble-card ${count > 0 ? 'owned' : ''} ${d.rare ? 'rare' : ''}`;
-        card.innerHTML = `
-          <div class="card-orb" style="background: radial-gradient(circle at 35% 30%, ${d.light}, ${d.base} 60%, ${d.dark});"></div>
-          <div class="card-name">${d.name}</div>
-          <div class="card-count">${count > 0 ? `× ${count} (${d.points}⭐)` : 'Не найден'}</div>
-        `;
-        collectionGrid.appendChild(card);
-      });
-
-      wishesList.innerHTML = '';
-      if (shelfHistory.length === 0) {
-        wishesList.innerHTML = '<div style="text-align:center;padding:24px;color:#d6c5a3;font-size:0.85rem;">Поймайте свой первый новогодний шар и отправьте его в лоток, чтобы открыть предсказание!</div>';
-      } else {
-        [...shelfHistory].reverse().forEach(entry => {
-          const d = entry.design;
-          const row = document.createElement('div');
-          row.className = 'wish-row';
-          row.innerHTML = `
-            <div class="wish-row-orb" style="background: radial-gradient(circle at 35% 30%, ${d.light}, ${d.base} 60%, ${d.dark});"></div>
-            <div>
-              <div class="wish-row-title">${d.name}</div>
-              <div class="wish-row-text">«${entry.wish}»</div>
-            </div>
-          `;
-          wishesList.appendChild(row);
-        });
-      }
     }
 
     /**
@@ -2002,6 +1608,11 @@
 
     function triggerGrab() {
       sound.init();
+      if (qrModal.classList.contains('open')) {
+        qrModal.classList.remove('open');
+        sound.playSolenoidClick(false);
+        return;
+      }
       if (claw.state === 'IDLE') {
         winBanner.classList.remove('show');
         sound.playSolenoidClick(false);
@@ -2320,7 +1931,6 @@
       }
 
       claw.gripLoad += (targetLoad - claw.gripLoad) * Math.min(1, 10 * dt);
-      updateGripMeter(claw.gripLoad);
 
       if (motorOn) {
         sound.startMotor(claw.state === 'DROPPING' ? 96 : (claw.grabbed ? 72 : 84));
@@ -3081,36 +2691,8 @@
       } catch (err) {}
     });
 
-    shelfStrip.addEventListener('click', () => {
-      sound.playSolenoidClick(false);
-      renderCollectionModal();
-      collectionModal.classList.add('open');
-    });
-
     winCloseBtn.addEventListener('click', () => {
       winBanner.classList.remove('show');
-    });
-
-    tabBaubles.addEventListener('click', () => {
-      tabBaubles.classList.add('active');
-      tabWishes.classList.remove('active');
-      collectionGrid.style.display = 'grid';
-      wishesList.style.display = 'none';
-    });
-
-    tabWishes.addEventListener('click', () => {
-      tabWishes.classList.add('active');
-      tabBaubles.classList.remove('active');
-      collectionGrid.style.display = 'none';
-      wishesList.style.display = 'flex';
-    });
-
-    closeModalBtn.addEventListener('click', () => {
-      collectionModal.classList.remove('open');
-    });
-
-    collectionModal.addEventListener('click', e => {
-      if (e.target === collectionModal) collectionModal.classList.remove('open');
     });
 
     qrBtn.addEventListener('click', () => {
@@ -3119,12 +2701,17 @@
       qrModal.classList.add('open');
     });
 
-    closeQrBtn.addEventListener('click', () => {
+    const closeStartScreen = () => {
+      sound.init();
+      sound.playSolenoidClick(false);
       qrModal.classList.remove('open');
-    });
+    };
+
+    closeQrBtn.addEventListener('click', closeStartScreen);
+    startGameBtn.addEventListener('click', closeStartScreen);
 
     qrModal.addEventListener('click', e => {
-      if (e.target === qrModal) qrModal.classList.remove('open');
+      if (e.target === qrModal) closeStartScreen();
     });
 
     qrHostInput.addEventListener('input', () => {
@@ -3152,6 +2739,8 @@
       spawnBaubles();
       updateHUD();
       resizeCanvas();
+      initHostRemote();
+      qrModal.classList.add('open');
       requestAnimationFrame(gameLoop);
     };
   </script>
