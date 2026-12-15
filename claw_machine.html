@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/paho-mqtt/1.1.0/paho-mqtt.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
@@ -627,6 +627,29 @@
       color: #34d399;
     }
 
+    .pad-status-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pad-retry-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid rgba(230, 184, 76, 0.45);
+      background: rgba(30, 30, 38, 0.9);
+      color: var(--gold-light);
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pad-retry-btn:active {
+      transform: scale(0.92);
+    }
+
     .pad-center {
       flex: 1;
       display: flex;
@@ -823,7 +846,10 @@
   <div class="phone-controller" id="phoneController">
     <div class="pad-header">
       <div class="pad-brand">🎄 ПУЛЬТ ХВАТАЙКИ</div>
-      <div class="pad-status" id="padStatus">Подключение...</div>
+      <div class="pad-status-wrap">
+        <div class="pad-status" id="padStatus">Подключение...</div>
+        <button class="pad-retry-btn" id="padRetryBtn" title="Переподключить">🔄</button>
+      </div>
     </div>
 
     <div class="pad-center">
@@ -1158,20 +1184,48 @@
 
     /**
      * ============================================================================
-     * ПОДКЛЮЧЕНИЕ ТЕЛЕФОНА КАК ДЖОЙСТИКА (PeerJS WebRTC + BroadcastChannel)
+     * ПОДКЛЮЧЕНИЕ ТЕЛЕФОНА КАК ДЖОЙСТИКА (MQTT over WSS + BroadcastChannel)
+     * Работает стабильно через Wi-Fi и 4G/5G без проблем WebRTC/NAT
      * ============================================================================
      */
     const urlParams = new URLSearchParams(window.location.search);
     const controllerTargetId = urlParams.get('controller');
-    let hostPeer = null;
-    let hostPeerId = null;
-    let activeRemoteConn = null;
+
+    const MQTT_BROKERS = [
+      { host: 'broker.emqx.io', port: 8084, path: '/mqtt' },
+      { host: 'broker.hivemq.com', port: 8884, path: '/mqtt' }
+    ];
+
+    let hostRoomId = null;
+    let hostMqttClient = null;
+    let hostMqttConnected = false;
+    let hostBrokerIdx = 0;
     let localChannel = null;
+
+    function getPahoConstructors() {
+      const P = window.Paho;
+      if (!P) return null;
+      return {
+        Client: P.Client || (P.MQTT && P.MQTT.Client),
+        Message: P.Message || (P.MQTT && P.MQTT.Message)
+      };
+    }
+
+    function sendMqttJson(client, connected, topic, payload) {
+      if (!client || !connected) return;
+      const paho = getPahoConstructors();
+      if (!paho || !paho.Message) return;
+      try {
+        const msg = new paho.Message(JSON.stringify(payload));
+        msg.destinationName = topic;
+        client.send(msg);
+      } catch (e) {}
+    }
 
     function broadcastStateToPhone() {
       const payload = { type: 'state', clawState: claw.state, score };
-      if (activeRemoteConn && activeRemoteConn.open) {
-        try { activeRemoteConn.send(payload); } catch (e) {}
+      if (hostRoomId) {
+        sendMqttJson(hostMqttClient, hostMqttConnected, `claw-ny-2026/${hostRoomId}/to-phone`, payload);
       }
       if (localChannel) {
         try { localChannel.postMessage(payload); } catch (e) {}
@@ -1180,7 +1234,7 @@
 
     function buildControllerUrl(baseOverride) {
       const base = (baseOverride || (window.location.origin + window.location.pathname)).split('?')[0];
-      return `${base}?controller=${encodeURIComponent(hostPeerId || '')}`;
+      return `${base}?controller=${encodeURIComponent(hostRoomId || '')}`;
     }
 
     function renderQrCode(url) {
@@ -1211,16 +1265,75 @@
         qrBtn.classList.add('connected');
         qrStatus.textContent = '🟢 Телефон подключён!';
         broadcastStateToPhone();
+      } else if (data.type === 'bye') {
+        input.remoteAxis = 0;
+        qrBtn.classList.remove('connected');
+        qrStatus.textContent = '🟡 Телефон отключён. Отсканируйте снова.';
+      }
+    }
+
+    function connectHostMqtt() {
+      const paho = getPahoConstructors();
+      if (!paho || !paho.Client) {
+        qrStatus.textContent = '⚠️ Нет доступа к серверу связи (проверьте интернет)';
+        return;
+      }
+
+      const broker = MQTT_BROKERS[hostBrokerIdx % MQTT_BROKERS.length];
+      const clientId = 'host-' + hostRoomId + '-' + Math.random().toString(36).slice(2, 6);
+
+      try {
+        const client = new paho.Client(broker.host, Number(broker.port), broker.path, clientId);
+        hostMqttClient = client;
+
+        client.onConnectionLost = () => {
+          hostMqttConnected = false;
+          hostBrokerIdx++;
+          qrStatus.textContent = '🟡 Переподключение к серверу...';
+          setTimeout(connectHostMqtt, 2000);
+        };
+
+        client.onMessageArrived = message => {
+          try {
+            handleRemoteMessage(JSON.parse(message.payloadString));
+          } catch (e) {}
+        };
+
+        client.connect({
+          useSSL: true,
+          timeout: 6,
+          keepAliveInterval: 25,
+          onSuccess: () => {
+            hostMqttConnected = true;
+            client.subscribe(`claw-ny-2026/${hostRoomId}/to-host`);
+            qrStatus.textContent = '🟡 Ожидание сканирования QR-кода...';
+            broadcastStateToPhone();
+          },
+          onFailure: () => {
+            hostMqttConnected = false;
+            hostBrokerIdx++;
+            qrStatus.textContent = '🟡 Пробуем резервный сервер...';
+            setTimeout(connectHostMqtt, 1500);
+          }
+        });
+      } catch (err) {
+        hostBrokerIdx++;
+        setTimeout(connectHostMqtt, 2000);
       }
     }
 
     function initHostRemote() {
-      if (hostPeer) return;
-      const roomCode = 'claw-' + Math.random().toString(36).substring(2, 8);
-      hostPeerId = roomCode;
+      if (hostRoomId) return;
+      try {
+        hostRoomId = sessionStorage.getItem('claw_room_id');
+      } catch (e) {}
+      if (!hostRoomId) {
+        hostRoomId = 'claw-' + Math.random().toString(36).substring(2, 8);
+        try { sessionStorage.setItem('claw_room_id', hostRoomId); } catch (e) {}
+      }
 
       if ('BroadcastChannel' in window) {
-        localChannel = new BroadcastChannel(roomCode);
+        localChannel = new BroadcastChannel(hostRoomId);
         localChannel.onmessage = e => handleRemoteMessage(e.data);
       }
 
@@ -1231,47 +1344,14 @@
       qrHostInput.value = buildControllerUrl(defaultBase);
       renderQrCode(qrHostInput.value);
 
-      if (typeof Peer === 'undefined') {
-        qrStatus.textContent = '⚠️ PeerJS не загружен (проверьте интернет)';
-        return;
-      }
-
-      try {
-        hostPeer = new Peer(roomCode);
-        hostPeer.on('open', id => {
-          hostPeerId = id;
-          qrHostInput.value = buildControllerUrl(qrHostInput.value);
-          renderQrCode(qrHostInput.value);
-          qrStatus.textContent = '🟡 Ожидание сканирования QR-кода...';
-        });
-
-        hostPeer.on('connection', conn => {
-          activeRemoteConn = conn;
-          conn.on('open', () => {
-            qrBtn.classList.add('connected');
-            qrStatus.textContent = '🟢 Телефон подключён!';
-            broadcastStateToPhone();
-          });
-          conn.on('data', handleRemoteMessage);
-          conn.on('close', () => {
-            input.remoteAxis = 0;
-            qrBtn.classList.remove('connected');
-            qrStatus.textContent = '🟡 Телефон отключён. Отсканируйте снова.';
-          });
-        });
-
-        hostPeer.on('error', () => {
-          qrStatus.textContent = '⚠️ Ошибка сети (доступно в локальных вкладках)';
-        });
-      } catch (err) {
-        qrStatus.textContent = '⚠️ WebRTC недоступен';
-      }
+      connectHostMqtt();
     }
 
     function startPhoneControllerMode(targetId) {
       document.querySelector('.app-shell').style.display = 'none';
       const pad = document.getElementById('phoneController');
       const padStatus = document.getElementById('padStatus');
+      const padRetryBtn = document.getElementById('padRetryBtn');
       const padJoyTrack = document.getElementById('padJoyTrack');
       const padJoyKnob = document.getElementById('padJoyKnob');
       const padLeftBtn = document.getElementById('padLeftBtn');
@@ -1280,13 +1360,17 @@
 
       pad.classList.add('active');
 
-      let conn = null;
+      const toHostTopic = `claw-ny-2026/${targetId}/to-host`;
+      const toPhoneTopic = `claw-ny-2026/${targetId}/to-phone`;
       const bc = 'BroadcastChannel' in window ? new BroadcastChannel(targetId) : null;
 
+      let client = null;
+      let mqttConnected = false;
+      let brokerIdx = 0;
+      let reconnectTimer = null;
+
       const sendMsg = msg => {
-        if (conn && conn.open) {
-          try { conn.send(msg); } catch (e) {}
-        }
+        sendMqttJson(client, mqttConnected, toHostTopic, msg);
         if (bc) {
           try { bc.postMessage(msg); } catch (e) {}
         }
@@ -1294,6 +1378,8 @@
 
       const applyHostState = data => {
         if (!data || data.type !== 'state') return;
+        padStatus.textContent = '🟢 Подключено';
+        padStatus.classList.add('ok');
         padActionBtn.classList.remove('stop-mode', 'release-mode');
         if (data.clawState === 'IDLE') {
           padActionBtn.textContent = 'СПУСК';
@@ -1315,36 +1401,97 @@
         bc.postMessage({ type: 'hello' });
       }
 
-      if (typeof Peer !== 'undefined') {
-        const clientPeer = new Peer();
-        clientPeer.on('open', () => {
-          conn = clientPeer.connect(targetId, { reliable: true });
-          conn.on('open', () => {
-            padStatus.textContent = '🟢 Подключено';
-            padStatus.classList.add('ok');
-            sendMsg({ type: 'hello' });
-            if (navigator.vibrate) navigator.vibrate(40);
-          });
-          conn.on('data', applyHostState);
-          conn.on('close', () => {
-            padStatus.textContent = '🔴 Отключено';
-            padStatus.classList.remove('ok');
-          });
-        });
-        clientPeer.on('error', () => {
-          padStatus.textContent = '⚠️ Ошибка связи';
-        });
-      }
+      const connectPhoneMqtt = () => {
+        if (reconnectTimer) {
+          clearTimeout(reconnectTimer);
+          reconnectTimer = null;
+        }
+        const paho = getPahoConstructors();
+        if (!paho || !paho.Client) {
+          padStatus.textContent = '⚠️ Нет интернета';
+          padStatus.classList.remove('ok');
+          return;
+        }
 
-      // Сенсорный ползунок-джойстик
+        const broker = MQTT_BROKERS[brokerIdx % MQTT_BROKERS.length];
+        const clientId = 'pad-' + targetId + '-' + Math.random().toString(36).slice(2, 6);
+        padStatus.textContent = '🟡 Подключение...';
+        padStatus.classList.remove('ok');
+
+        try {
+          if (client && mqttConnected) {
+            try { client.disconnect(); } catch (e) {}
+          }
+          client = new paho.Client(broker.host, Number(broker.port), broker.path, clientId);
+
+          client.onConnectionLost = () => {
+            mqttConnected = false;
+            padStatus.textContent = '🟡 Переподключение...';
+            padStatus.classList.remove('ok');
+            brokerIdx++;
+            reconnectTimer = setTimeout(connectPhoneMqtt, 1800);
+          };
+
+          client.onMessageArrived = message => {
+            try {
+              applyHostState(JSON.parse(message.payloadString));
+            } catch (e) {}
+          };
+
+          client.connect({
+            useSSL: true,
+            timeout: 6,
+            keepAliveInterval: 25,
+            onSuccess: () => {
+              mqttConnected = true;
+              client.subscribe(toPhoneTopic);
+              padStatus.textContent = '🟢 Подключено';
+              padStatus.classList.add('ok');
+              sendMsg({ type: 'hello' });
+              if (navigator.vibrate) navigator.vibrate(40);
+            },
+            onFailure: () => {
+              mqttConnected = false;
+              brokerIdx++;
+              padStatus.textContent = '🟡 Резервный сервер...';
+              padStatus.classList.remove('ok');
+              reconnectTimer = setTimeout(connectPhoneMqtt, 1500);
+            }
+          });
+        } catch (err) {
+          brokerIdx++;
+          reconnectTimer = setTimeout(connectPhoneMqtt, 2000);
+        }
+      };
+
+      connectPhoneMqtt();
+      padRetryBtn.addEventListener('click', () => {
+        brokerIdx++;
+        connectPhoneMqtt();
+      });
+
+      window.addEventListener('beforeunload', () => {
+        sendMsg({ type: 'bye' });
+      });
+
+      // Сенсорный ползунок-джойстик с плавным троттлингом
       let dragging = false;
+      let lastAxisSentAt = 0;
+      const sendAxis = (val, force = false) => {
+        const now = performance.now();
+        if (force || now - lastAxisSentAt >= 38) {
+          lastAxisSentAt = now;
+          sendMsg({ type: 'axis', value: val });
+        }
+      };
+
       const updateKnob = clientX => {
         const rect = padJoyTrack.getBoundingClientRect();
         const maxOffset = rect.width * 0.5 - 48;
         const dx = Math.max(-maxOffset, Math.min(maxOffset, clientX - (rect.left + rect.width * 0.5)));
         const axis = maxOffset > 0 ? dx / maxOffset : 0;
         padJoyKnob.style.transform = `translate(calc(-50% + ${dx}px), -50%)`;
-        sendMsg({ type: 'axis', value: Math.abs(axis) < 0.08 ? 0 : axis });
+        sendAxis(Math.abs(axis) < 0.08 ? 0 : axis, false);
       };
 
       padJoyTrack.addEventListener('pointerdown', e => {
@@ -1359,7 +1506,7 @@
       const releaseKnob = () => {
         dragging = false;
         padJoyKnob.style.transform = 'translate(-50%, -50%)';
-        sendMsg({ type: 'axis', value: 0 });
+        sendAxis(0, true);
       };
       padJoyTrack.addEventListener('pointerup', releaseKnob);
       padJoyTrack.addEventListener('pointercancel', releaseKnob);
@@ -1368,12 +1515,12 @@
       const bindPadDir = (btn, val) => {
         const down = e => {
           e.preventDefault();
-          sendMsg({ type: 'axis', value: val });
+          sendAxis(val, true);
           if (navigator.vibrate) navigator.vibrate(15);
         };
         const up = e => {
           e.preventDefault();
-          sendMsg({ type: 'axis', value: 0 });
+          sendAxis(0, true);
         };
         btn.addEventListener('pointerdown', down);
         btn.addEventListener('pointerup', up);
